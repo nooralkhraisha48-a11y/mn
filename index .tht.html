@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دعوة زفاف - محمد و نهى</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Tajawal:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blush: #020202;
+    --rose: #cd586b;
+    --gold: #2d10cf;
+    --gold-light: #e4b96a;
+    --text-dark: #ffffff;
+    --text-mid: #f09f9f;
+    --text-light: #b198b8;
+    --seal-bg: #49fc8e;
+  }
+
+  body {
+    background: var(--blush);
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  #splash {
+    position: fixed; inset: 0;
+    background: var(--blush);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    cursor: pointer;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #splash.hidden {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  .splash-ornament {
+    width: 200px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .seal-wrapper {
+    position: relative;
+    animation: sealFloat 3s ease-in-out infinite;
+  }
+
+  .seal {
+    width: 110px; height: 110px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 30px rgba(201,151,58,0.4);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .seal::before {
+    content: '';
+    position: absolute; inset: 6px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.3);
+  }
+  .seal:hover { transform: scale(1.05); }
+
+  .seal-text {
+    font-family: 'Tajawal', sans-serif;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+  }
+
+  .tap-hint {
+    margin-top: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px;
+    color: var(--text-light);
+    letter-spacing: 2px;
+    font-style: italic;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  #main {
+    display: none;
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+  }
+  #main.visible { display: block; }
+
+  section {
+    padding: 60px 32px;
+    border-bottom: 1px solid var(--rose);
+    text-align: center;
+    position: relative;
+  }
+
+  .ornament-dot {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    margin: 16px auto;
+  }
+
+  #hero {
+    padding-top: 80px;
+    background: linear-gradient(180deg, #fff5f6 0%, var(--blush) 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  .arabic-verse {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text-mid);
+    line-height: 2;
+    text-align: center;
+    padding: 0 16px;
+    max-width: 320px;
+    margin: 0 auto 8px;
+  }
+  .verse-source {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 12px;
+    color: var(--text-light);
+    letter-spacing: 1px;
+    margin-bottom: 48px;
+  }
+
+  .hero-venue-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .couple-names {
+    font-family: 'Playfair Display', serif;
+    font-size: 58px;
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1.1;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+  .couple-and {
+    font-size: 28px;
+    color: var(--gold);
+  }
+
+  .hero-date {
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    margin-top: 20px;
+  }
+
+  .hero-image {
+    width: 100%;
+    height: 320px;
+    object-fit: cover;
+    margin-top: 48px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #e8d5d8 0%, #c4a882 50%, #e8d5d8 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+  }
+
+  .countdown-label {
+    font-style: italic;
+    font-size: 28px;
+    color: var(--text-mid);
+    margin-bottom: 32px;
+  }
+  .countdown-grid {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .countdown-item { text-align: center; }
+  .countdown-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 400;
+    color: var(--text-dark);
+    line-height: 1;
+  }
+  .countdown-unit {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .countdown-sep {
+    font-size: 32px;
+    color: var(--rose);
+    margin-top: 4px;
+  }
+
+  .section-title {
+    font-style: italic;
+    font-size: 34px;
+    color: var(--text-dark);
+    margin-bottom: 8px;
+  }
+
+  .mini-calendar {
+    background: white;
+    border: 1px solid var(--rose);
+    border-radius: 4px;
+    padding: 20px;
+    margin: 24px 0;
+    text-align: center;
+  }
+  .cal-month {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    font-size: 13px;
+  }
+  .cal-day-header {
+    font-size: 10px;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 8px;
+  }
+  .cal-day {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    margin: auto;
+    color: var(--text-mid);
+    font-size: 13px;
+  }
+  .cal-day.today {
+    background: var(--gold);
+    color: white;
+    border-radius: 50%;
+    font-weight: 600;
+  }
+  .cal-day.empty { opacity: 0; }
+
+  .btn-gold {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gold);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 2px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    margin-top: 8px;
+    transition: background 0.2s ease;
+  }
+  .btn-gold:hover { background: #c77278; }
+
+  .timeline {
+    text-align: right;
+    margin-top: 24px;
+  }
+  .timeline-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rose);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .timeline-time {
+    font-size: 16px;
+    color: var(--gold);
+    min-width: 50px;
+    font-weight: 300;
+    padding-top: 2px;
+  }
+  .timeline-dot {
+    width: 10px; height: 10px;
+    background: var(--gold);
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .timeline-name {
+    font-size: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .timeline-sub {
+    font-size: 13px;
+    color: var(--text-light);
+    font-style: italic;
+    margin-top: 2px;
+  }
+
+  .venue-name {
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dark);
+    margin-bottom: 4px;
+  }
+  .venue-city {
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+  /* .venue-img {
+    width: 100%;
+    height: 200px;
+    background: linear-gradient(135deg, #d4b896 0%, #c4956a 100%);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+    margin-bottom: 20px;
+  } */
+   .venue-img {
+    width: 100%;
+    height: 200px;
+    background: transparent; /* ← هون */
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 60px;
+    margin-bottom: 20px;
+}
+  .venue-desc {
+    font-size: 15px;
+    color: var(--text-mid);
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  .map-placeholder {
+    width: 100%;
+    height: 220px;
+    background: linear-gradient(135deg, #e8e4f0 0%, #d4d0e0 100%);
+    border-radius: 4px;
+    margin: 24px 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-light);
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .btn-outline {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 10px 24px;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    font-family: 'Cormorant Garamond', serif;
+    margin-top: 8px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .btn-outline:hover { background: var(--gold); color: white; }
+
+  .palette-grid {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .palette-swatch { text-align: center; }
+  .swatch {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    margin: 0 auto 8px;
+  }
+  .swatch-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-light);
+    text-transform: uppercase;
+  }
+
+  #footer {
+    padding: 60px 32px;
+    text-align: center;
+    background: rgb(237, 224, 234);
+  }
+  .footer-text {
+    font-style: italic;
+    font-size: 22px;
+    color: var(--text-mid);
+    margin-bottom: 16px;
+  }
+  .footer-names {
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes sealFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="splash">
+  <svg class="splash-ornament" viewBox="0 0 200 200" fill="none">
+    <path d="M100 10 C100 10, 140 50, 140 90 C140 130, 100 190, 100 190 C100 190, 60 130, 60 90 C60 50, 100 10, 100 10Z" stroke="#e8cfd3" stroke-width="1" fill="none"/>
+    <path d="M100 30 C100 30, 130 60, 130 90 C130 120, 100 170, 100 170 C100 170, 70 120, 70 90 C70 60, 100 30, 100 30Z" stroke="#e8cfd3" stroke-width="0.5" fill="none"/>
+    <path d="M20 100 C20 100, 60 80, 100 80 C140 80, 180 100, 180 100 C180 100, 140 120, 100 120 C60 120, 20 100, 20 100Z" stroke="#e8cfd3" stroke-width="1" fill="none"/>
+    <circle cx="100" cy="100" r="3" fill="#c9973a"/>
+    <circle cx="100" cy="30" r="2" fill="#e8cfd3"/>
+    <circle cx="100" cy="170" r="2" fill="#e8cfd3"/>
+    <circle cx="30" cy="100" r="2" fill="#e8cfd3"/>
+    <circle cx="170" cy="100" r="2" fill="#e8cfd3"/>
+  </svg>
+  <div class="seal-wrapper">
+    <div class="seal" onclick="openInvitation()">
+      <div class="seal-text">محمد<br>&amp;<br>نهى</div>
+    </div>
+  </div>
+  <p class="tap-hint">اضغط لفتح الدعوة</p>
+</div>
+
+<div id="main">
+
+  <section id="hero">
+    <div class="reveal">
+      <p class="arabic-verse">« وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً »</p>
+      <p class="verse-source">سورة الروم</p>
+    </div>
+    <div class="reveal" style="transition-delay:0.15s">
+      <p class="hero-venue-label">دعوة حفل زفاف</p>
+      <div class="couple-names">
+        Mohmmad<br><span class="couple-and">&amp;</span><br>Nuha
+      </div>
+      <p class="hero-date">2026 october 20</p>
+    </div>
+    
+    <!-- <div class="reveal hero-image" style="transition-delay:0.3s"> <img src="nuha.jpg" style="width:100%;height:100%;object-fit:cover;"></div> -->
+  </section>
+
+  <section>
+    <p class="section-title reveal">The Celebration Begins</p>
+    <div class="ornament-dot reveal"></div>
+    <div class="countdown-grid reveal" id="countdown">
+      <div class="countdown-item"><div class="countdown-num" id="cd-days">--</div><div class="countdown-unit">DAYS</div></div>
+      <div class="countdown-sep">·</div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-hours">--</div><div class="countdown-unit">HOURS</div></div>
+      <div class="countdown-sep">·</div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-mins">--</div><div class="countdown-unit">MINUTES</div></div>
+      <div class="countdown-sep">·</div>
+      <div class="countdown-item"><div class="countdown-num" id="cd-secs">--</div><div class="countdown-unit">SECONDS</div></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-title reveal">Save the Date</p>
+    <div class="ornament-dot reveal"></div>
+    <div class="mini-calendar reveal">
+      <p class="cal-month">2026 october 20 </p>
+      <div class="cal-grid">
+        <div class="cal-day-header"> الجمعة</div><div class="cal-day-header"> السبت</div><div class="cal-day-header"> الاحد</div><div class="cal-day-header">  الاثنين</div><div class="cal-day-header"> الثلاثاء</div><div class="cal-day-header"> الاربعاء</div><div class="cal-day-header"> الخميس</div>
+        <div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div><div class="cal-day empty"></div>
+        <div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div><div class="cal-day">7</div><div class="cal-day">8</div>
+        <div class="cal-day">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div><div class="cal-day">14</div><div class="cal-day">15</div>
+        <div class="cal-day">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day today">20</div><div class="cal-day">21</div><div class="cal-day">22</div>
+        <div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day">26</div><div class="cal-day">27</div><div class="cal-day">28</div><div class="cal-day">29</div>
+        <div class="cal-day">30</div><div class="cal-day">31</div>
+      </div>
+    </div>
+    <button class="btn-gold reveal" onclick="addToCalendar()">📅 &nbsp;ADD TO CALENDAR</button>
+  </section>
+
+  <section>
+    <p class="section-title reveal">Event Timeline</p>
+    <div class="ornament-dot reveal"></div>
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div class="timeline-time">18:00</div>
+        <div class="timeline-dot"></div>
+        <div><div class="timeline-name">Welcome Reception</div><div class="timeline-sub">Cocktails &amp; sweets</div></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">19:00</div>
+        <div class="timeline-dot"></div>
+        <div><div class="timeline-name">Nikah Ceremony</div><div class="timeline-sub">Religious ceremony</div></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">20:00</div>
+        <div class="timeline-dot"></div>
+        <div><div class="timeline-name">Dinner</div><div class="timeline-sub">Gourmet dinner</div></div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-time">21:00</div>
+        <div class="timeline-dot"></div>
+        <div><div class="timeline-name">Party</div><div class="timeline-sub">Dance the night away</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="section-title reveal">الصالة</p>
+    <div class="ornament-dot reveal"></div>
+    <div class="venue-img reveal">
+    <img src="https://tse2.mm.bing.net/th/id/OIP.HidkSR0MdkH0eRInYMQ3dgHaEK?pid=Api&h=220&P=0" alt="InterContinental Amman">
+</div>
+    <p class="venue-name reveal">InterContinental Amman</p>
+    <p class="venue-city reveal">Amman, Jordan</p>
+    <p class="venue-desc reveal">The InterContinental Amman Hotel is located atop one of Amman's seven hills, and is a luxury hotel in the heart of the Jordanian capital.</p>
+  </section>
+
+  <section>
+    <p class="section-title reveal">الموقع</p>
+    <div class="ornament-dot reveal"></div>
+    <div class="map-placeholder reveal">InterContinental Amman</div>
+    <a class="btn-outline reveal" href="https://maps.app.goo.gl/4ML7n9jCPV5VnC67A?g_st=ic" target="_blank">OPEN IN GOOGLE MAPS</a>
+  </section>
+
+  <section>
+    <p class="section-title reveal" style="font-size:18px;letter-spacing:2px;font-style:normal;">COLOUR PALETTE</p>
+    <div class="palette-grid reveal">
+      <div class="palette-swatch"><div class="swatch" style="background:#2e6b3e"></div><div class="swatch-label">Emerald</div></div>
+      <div class="palette-swatch"><div class="swatch" style="background:#1e3a7a"></div><div class="swatch-label">Sapphire</div></div>
+      <div class="palette-swatch"><div class="swatch" style="background:#8b1a2a"></div><div class="swatch-label">Bordeaux</div></div>
+      <div class="palette-swatch"><div class="swatch" style="background:#c9973a"></div><div class="swatch-label">Gold</div></div>
+      <div class="palette-swatch"><div class="swatch" style="background:#f5f0e8;border:1px solid #e8cfd3"></div><div class="swatch-label">Ivory</div></div>
+    </div>
+  </section>
+
+  <div id="footer">
+    <p class="footer-text">We look forward to welcoming you</p>
+    <div class="ornament-dot"></div>
+    <p class="footer-names">Mohmmad &amp; Nuha · 2026 october 20</p>
+  </div>
+
+</div>
+
+<script>
+  function openInvitation() {
+    const splash = document.getElementById('splash');
+    const main = document.getElementById('main');
+    splash.classList.add('hidden');
+    setTimeout(() => {
+      splash.style.display = 'none';
+      main.classList.add('visible');
+      initReveal();
+      startCountdown();
+    }, 800);
+  }
+
+  function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    els.forEach(el => observer.observe(el));
+    setTimeout(() => {
+      document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('visible'));
+    }, 50);
+  }
+
+  function startCountdown() {
+    const target = new Date('2026-10-20T18:00:00');
+    function update() {
+      const now = new Date();
+      const diff = target - now;
+      if (diff <= 0) return;
+      document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2,'0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+    }
+    update();
+    setInterval(update, 1000);
+  }
+
+  function addToCalendar() {
+    window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text=Mohmmad+%26+Nuha+Wedding&dates=20261020T180000/20270521T000000&location=InterContinental Amman+Jordan&details=You+are+invited+to+our+wedding+celebration', '_blank');
+  }
+</script>
+</body>
+</html>
